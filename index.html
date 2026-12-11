@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Quang Minh — Creative Frontend Developer</title>
+<meta name="description" content="Portfolio của Quang Minh — lập trình viên frontend sáng tạo. Giao diện đẹp, chuyển động mượt, trải nghiệm đáng nhớ." />
+<link rel="canonical" href="https://quangminh.is-a.dev/" />
+<meta name="theme-color" content="#06060a" />
+
+<!-- Xem trước khi chia sẻ link (Open Graph + Twitter) -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Quang Minh" />
+<meta property="og:locale" content="vi_VN" />
+<meta property="og:url" content="https://quangminh.is-a.dev/" />
+<meta property="og:title" content="Quang Minh — Creative Frontend Developer" />
+<meta property="og:description" content="Portfolio của Quang Minh — lập trình viên frontend. Giao diện đẹp, chuyển động mượt, trải nghiệm đáng nhớ." />
+<meta property="og:image" content="https://quangminh.is-a.dev/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Quang Minh — Creative Frontend Developer" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Quang Minh — Creative Frontend Developer" />
+<meta name="twitter:description" content="Portfolio của Quang Minh — lập trình viên frontend. Giao diện đẹp, chuyển động mượt." />
+<meta name="twitter:image" content="https://quangminh.is-a.dev/og.png" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Quang Minh",
+  "jobTitle": "Frontend Developer",
+  "email": "mailto:quangminhthai2k11@gmail.com",
+  "url": "https://quangminh.is-a.dev/",
+  "address": { "@type": "PostalAddress", "addressLocality": "Đà Nẵng", "addressCountry": "VN" },
+  "knowsAbout": ["HTML", "CSS", "JavaScript", "TypeScript", "React", "Three.js", "Motion Design"]
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2306060a'/%3E%3Cpath d='M11 10l-5 6 5 6M21 10l5 6-5 6' stroke='%2338e8ff' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<noscript><style>.loader { display: none !important; } .reveal { opacity: 1; transform: none; }</style></noscript>
+
+<!-- LOADER -->
+<div class="loader" id="loader">
+  <div class="loader__inner">
+    <div class="loader__count" id="loaderCount">0</div>
+    <div class="loader__bar"><span id="loaderBar"></span></div>
+    <div class="loader__label">Đang khởi tạo không gian</div>
+  </div>
+</div>
+
+<!-- CURSOR -->
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- PROGRESS -->
+<div class="scroll-progress"><span id="scrollBar"></span></div>
+
+<!-- GRAIN / VIGNETTE -->
+<div class="grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="spotlight" id="spotlight" aria-hidden="true"></div>
+
+<!-- ORBS -->
+<div class="orb orb--1" aria-hidden="true"></div>
+<div class="orb orb--2" aria-hidden="true"></div>
+
+<canvas id="particles" aria-hidden="true"></canvas>
+
+<!-- NAV -->
+<header class="nav" id="nav">
+  <a href="#top" class="nav__logo" data-cursor="link">
+    <span class="nav__logo-mark">&lt;/&gt;</span>
+    <span>quangminh<span class="dot">.</span>is-a.dev</span>
+  </a>
+  <nav class="nav__links" aria-label="Chính">
+    <a href="#about" class="nav__link" data-cursor="link">Giới thiệu</a>
+    <a href="#skills" class="nav__link" data-cursor="link">Kỹ năng</a>
+    <a href="#work" class="nav__link" data-cursor="link">Dự án</a>
+    <a href="#contact" class="nav__link" data-cursor="link">Liên hệ</a>
+  </nav>
+  <a href="#contact" class="nav__cta" data-magnetic data-cursor="link">
+    <span>Cùng làm việc</span>
+    <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+  <button class="nav__burger" id="burger" aria-label="Mở menu">
+    <span></span><span></span>
+  </button>
+</header>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about">Giới thiệu</a>
+  <a href="#skills">Kỹ năng</a>
+  <a href="#work">Dự án</a>
+  <a href="#contact">Liên hệ</a>
+</div>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero__glow" aria-hidden="true"></div>
+    <div class="container hero__inner">
+      <div class="hero__badge reveal">
+        <span class="pulse-dot"></span>
+        Đang nhận dự án cho Q1 2027
+      </div>
+
+      <h1 class="hero__title">
+        <span class="line" data-split>Tôi tạo ra</span>
+        <span class="line"><span class="grad-line"><span class="gradient-text">trải nghiệm số</span></span></span>
+        <span class="line">đáng nhớ.</span>
+      </h1>
+
+      <div class="hero__sub">
+        <p class="hero__role">
+          <span class="hero__role-label">Vai trò</span>
+          <span class="type" id="typewriter" aria-live="polite"></span><span class="caret" aria-hidden="true"></span>
+        </p>
+        <p class="hero__desc">
+          Tôi là <strong>Quang Minh</strong> — lập trình viên frontend. Tôi giao thoa giữa
+          <em>thiết kế</em> và <em>kỹ thuật</em> để tạo ra giao diện mượt, nhanh và có hồn.
+        </p>
+      </div>
+
+      <div class="hero__actions">
+        <a href="#work" class="btn btn--primary" data-magnetic data-cursor="link">
+          <span>Xem dự án</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a href="#contact" class="btn btn--ghost" data-magnetic data-cursor="link">
+          <span>Liên hệ ngay</span>
+        </a>
+      </div>
+
+      <div class="hero__stats">
+        <div class="stat">
+          <span class="stat__num" data-count="6">0</span><span class="stat__plus">+</span>
+          <span class="stat__label">Năm kinh nghiệm</span>
+        </div>
+        <div class="stat">
+          <span class="stat__num" data-count="48">0</span><span class="stat__plus">+</span>
+          <span class="stat__label">Dự án hoàn thành</span>
+        </div>
+        <div class="stat">
+          <span class="stat__num" data-count="23">0</span><span class="stat__plus">+</span>
+          <span class="stat__label">Khách hàng hài lòng</span>
+        </div>
+      </div>
+    </div>
+
+    <a href="#marquee" class="scroll-hint" aria-label="Cuộn xuống">
+      <span>Cuộn</span>
+      <span class="scroll-hint__line"></span>
+    </a>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee" id="marquee" aria-hidden="true">
+    <div class="marquee__track">
+      <span>Creative Developer</span><i>✳</i>
+      <span>Motion Design</span><i>✳</i>
+      <span>WebGL</span><i>✳</i>
+      <span>UI Engineering</span><i>✳</i>
+      <span>Interaction</span><i>✳</i>
+      <span>Creative Developer</span><i>✳</i>
+      <span>Motion Design</span><i>✳</i>
+      <span>WebGL</span><i>✳</i>
+      <span>UI Engineering</span><i>✳</i>
+      <span>Interaction</span><i>✳</i>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <section class="section" id="about">
+    <div class="container about">
+      <div class="about__visual reveal">
+        <div class="orb-card" data-tilt>
+          <div class="orb-card__sphere"></div>
+          <div class="orb-card__ring"></div>
+          <div class="orb-card__grid"></div>
+          <span class="orb-card__tag">Based in Đà Nẵng — GMT+7</span>
+        </div>
+        <div class="floating-badge floating-badge--a" data-float>⚡ 60 FPS</div>
+        <div class="floating-badge floating-badge--b" data-float>✦ Pixel perfect</div>
+      </div>
+
+      <div class="about__content">
+        <p class="eyebrow reveal"><span>01</span> Giới thiệu</p>
+        <h2 class="section__title reveal">
+          Tôi tin rằng <span class="gradient-text">chi tiết nhỏ</span> tạo nên
+          cảm xúc lớn.
+        </h2>
+        <p class="section__text reveal">
+          Suốt 6 năm qua, tôi xây dựng website và sản phẩm số cho startup, thương hiệu
+          thời trang và các studio sáng tạo. Tôi chú trọng vào chuyển động, kiểu chữ và
+          tốc độ — vì người dùng cảm nhận được mọi thứ.
+        </p>
+        <p class="section__text reveal">
+          Ngoài code, tôi chụp ảnh, chơi synthesizer và nghiên cứu cách con người
+          tương tác với màn hình.
+        </p>
+        <div class="about__facts">
+          <div class="fact reveal">
+            <span class="fact__k">Hiện tại</span>
+            <span class="fact__v">Freelance / Remote</span>
+          </div>
+          <div class="fact reveal">
+            <span class="fact__k">Tập trung</span>
+            <span class="fact__v">Web tương tác &amp; WebGL</span>
+          </div>
+          <div class="fact reveal">
+            <span class="fact__k">Ngôn ngữ</span>
+            <span class="fact__v">Tiếng Việt · English</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section class="section" id="skills">
+    <div class="container">
+      <div class="section__head">
+        <p class="eyebrow reveal"><span>02</span> Kỹ năng</p>
+        <h2 class="section__title reveal">Bộ công cụ <span class="gradient-text">của tôi</span></h2>
+      </div>
+
+      <div class="skills">
+        <div class="skills__list">
+          <div class="skill reveal" data-level="95">
+            <div class="skill__top"><span>HTML / CSS / Design System</span></div>
+            <div class="skill__track"><span></span></div>
+          </div>
+          <div class="skill reveal" data-level="92">
+            <div class="skill__top"><span>JavaScript / TypeScript</span></div>
+            <div class="skill__track"><span></span></div>
+          </div>
+          <div class="skill reveal" data-level="88">
+            <div class="skill__top"><span>React / Next.js</span></div>
+            <div class="skill__track"><span></span></div>
+          </div>
+          <div class="skill reveal" data-level="80">
+            <div class="skill__top"><span>GSAP / Motion</span></div>
+            <div class="skill__track"><span></span></div>
+          </div>
+          <div class="skill reveal" data-level="74">
+            <div class="skill__top"><span>Three.js / WebGL</span></div>
+            <div class="skill__track"><span></span></div>
+          </div>
+        </div>
+
+        <div class="skills__grid">
+          <div class="chip reveal" data-cursor="link">Figma</div>
+          <div class="chip reveal" data-cursor="link">GSAP</div>
+          <div class="chip reveal" data-cursor="link">Three.js</div>
+          <div class="chip reveal" data-cursor="link">React</div>
+          <div class="chip reveal" data-cursor="link">Next.js</div>
+          <div class="chip reveal" data-cursor="link">TypeScript</div>
+          <div class="chip reveal" data-cursor="link">Node.js</div>
+          <div class="chip reveal" data-cursor="link">Python</div>
+          <div class="chip reveal" data-cursor="link">Blender</div>
+          <div class="chip reveal" data-cursor="link">Git</div>
+        </div>
+      </div>
+
+      <div class="process">
+        <div class="process__step reveal">
+          <span class="process__num">01</span>
+          <h3>Tìm hiểu</h3>
+          <p>Hiểu mục tiêu, người dùng và giới hạn kỹ thuật trước khi viết dòng code đầu tiên.</p>
+        </div>
+        <div class="process__step reveal">
+          <span class="process__num">02</span>
+          <h3>Thiết kế</h3>
+          <p>Dựng bố cục, kiểu chữ và chuyển động, rồi thử nhanh ngay trên trình duyệt.</p>
+        </div>
+        <div class="process__step reveal">
+          <span class="process__num">03</span>
+          <h3>Xây dựng</h3>
+          <p>Code bằng HTML, CSS, JS hoặc React. Kiểm tra tốc độ và bàn giao kèm hướng dẫn.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORK -->
+  <section class="section" id="work">
+    <div class="container">
+      <div class="section__head section__head--row">
+        <div>
+          <p class="eyebrow reveal"><span>03</span> Dự án chọn lọc</p>
+          <h2 class="section__title reveal">Những thứ tôi <span class="gradient-text">đã tạo</span></h2>
+        </div>
+        <p class="section__text section__text--right reveal">
+          Bốn dự án tiêu biểu trong 2 năm gần nhất. Mỗi dự án là một bài toán về
+          chuyển động, hiệu năng và cảm xúc.
+        </p>
+      </div>
+
+      <div class="projects">
+        <article class="project reveal" data-tilt>
+          <div class="project__media project__media--1">
+            <div class="project__mock">
+              <div class="mock-bar"></div>
+              <div class="mock-chart"><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+            <span class="project__index">01</span>
+          </div>
+          <div class="project__body">
+            <div class="project__meta"><span>2026</span><span>SaaS · Dashboard</span></div>
+            <h3>Nebula Analytics</h3>
+            <p>Bảng điều khiển dữ liệu thời gian thực với 40+ biểu đồ tương tác và chế độ tối.</p>
+            <div class="project__tags"><span>React</span><span>D3.js</span><span>Design System</span></div>
+            <span class="project__link">Xem chi tiết <i>↗</i></span>
+          </div>
+          <a class="project__hit" href="#" data-project-link="nebula" aria-label="Mở dự án Nebula Analytics"></a>
+        </article>
+
+        <article class="project reveal" data-tilt>
+          <div class="project__media project__media--2">
+            <div class="project__mock project__mock--phone">
+              <div class="mock-phone__screen"><span></span><span></span><span></span></div>
+            </div>
+            <span class="project__index">02</span>
+          </div>
+          <div class="project__body">
+            <div class="project__meta"><span>2025</span><span>Mobile · Web App</span></div>
+            <h3>Pulse Chat</h3>
+            <p>Ứng dụng trò chuyện realtime với hiệu ứng gửi tin, gọi thoại và theme động.</p>
+            <div class="project__tags"><span>Next.js</span><span>WebSocket</span><span>Framer</span></div>
+            <span class="project__link">Xem chi tiết <i>↗</i></span>
+          </div>
+          <a class="project__hit" href="#" data-project-link="pulse" aria-label="Mở dự án Pulse Chat"></a>
+        </article>
+
+        <article class="project reveal" data-tilt>
+          <div class="project__media project__media--3">
+            <div class="project__mock project__mock--webgl">
+              <div class="mock-torus"></div>
+              <div class="mock-torus mock-torus--2"></div>
+            </div>
+            <span class="project__index">03</span>
+          </div>
+          <div class="project__body">
+            <div class="project__meta"><span>2025</span><span>WebGL · Landing</span></div>
+            <h3>Orbit Studio</h3>
+            <p>Landing page 3D cho studio thiết kế, chạy mượt 60 FPS trên thiết bị di động.</p>
+            <div class="project__tags"><span>Three.js</span><span>GLSL</span><span>GSAP</span></div>
+            <span class="project__link">Xem chi tiết <i>↗</i></span>
+          </div>
+          <a class="project__hit" href="#" data-project-link="orbit" aria-label="Mở dự án Orbit Studio"></a>
+        </article>
+
+        <article class="project reveal" data-tilt>
+          <div class="project__media project__media--4">
+            <div class="project__mock project__mock--type">
+              <span class="mock-letter">Aa</span>
+              <div class="mock-lines"><i></i><i></i><i></i></div>
+            </div>
+            <span class="project__index">04</span>
+          </div>
+          <div class="project__body">
+            <div class="project__meta"><span>2024</span><span>Brand · E-commerce</span></div>
+            <h3>Atelier Noir</h3>
+            <p>Website thương mại điện tử cho thương hiệu thời trang, tối ưu chuyển đổi 38%.</p>
+            <div class="project__tags"><span>Shopify</span><span>Liquid</span><span>Motion</span></div>
+            <span class="project__link">Xem chi tiết <i>↗</i></span>
+          </div>
+          <a class="project__hit" href="#" data-project-link="atelier" aria-label="Mở dự án Atelier Noir"></a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="section contact" id="contact">
+    <div class="container contact__inner">
+      <p class="eyebrow reveal"><span>04</span> Liên hệ</p>
+      <h2 class="contact__title reveal">
+        Có ý tưởng?<br />
+        <span class="gradient-text">Hãy nói tôi nghe.</span>
+      </h2>
+      <p class="section__text reveal">
+        Tôi luôn sẵn lòng cho một dự án thú vị, một cuộc trò chuyện về thiết kế,
+        hoặc chỉ một lời chào.
+      </p>
+
+      <a href="mailto:quangminhthai2k11@gmail.com" class="contact__email reveal" data-magnetic data-cursor="link">
+        quangminhthai2k11@gmail.com
+        <span class="contact__arrow">↗</span>
+      </a>
+
+      <button type="button" class="copy-email reveal" id="copyEmail" data-cursor="link">
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3H5a2 2 0 0 0-2 2v7.5A2.5 2.5 0 0 0 5.5 15" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+        <span id="copyLabel">Sao chép email</span>
+      </button>
+
+      <div class="socials reveal">
+        <a href="#" data-social="github" data-cursor="link">GitHub</a>
+        <a href="#" data-social="dribbble" data-cursor="link">Dribbble</a>
+        <a href="#" data-social="linkedin" data-cursor="link">LinkedIn</a>
+        <a href="#" data-social="instagram" data-cursor="link">Instagram</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container footer__inner">
+    <span>© <span id="year"></span> Quang Minh. Thiết kế &amp; code bằng cả trái tim.</span>
+    <span>Made with HTML · CSS · JS</span>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
