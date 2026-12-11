@@ -462,4 +462,34 @@
 
   /* ---------- 15. Footer year ---------- */
   $("#year").textContent = new Date().getFullYear();
+
+  /* ---------- 16. Bảo vệ nội dung ---------- */
+  // Chỉ làm người sao chép khó chịu. Không chặn được thật: mã trang vẫn tải về máy họ.
+  const isTyping = (el) => !!(el && el.closest && el.closest("input, textarea"));
+
+  document.addEventListener("contextmenu", (e) => {
+    if (isTyping(e.target)) return;
+    e.preventDefault();
+  });
+
+  ["copy", "cut"].forEach((type) => {
+    document.addEventListener(type, (e) => {
+      if (isTyping(e.target)) return;
+      e.preventDefault();
+    });
+  });
+
+  // Ảnh không kéo thả được ra ngoài
+  document.addEventListener("dragstart", (e) => {
+    if (e.target.tagName === "IMG") e.preventDefault();
+  });
+
+  // Chặn phím xem mã nguồn và công cụ dev
+  document.addEventListener("keydown", (e) => {
+    const key = (e.key || "").toLowerCase();
+    const mod = e.ctrlKey || e.metaKey;
+    const viewSource = mod && (key === "u" || key === "s");
+    const devtools = key === "f12" || (mod && e.shiftKey && (key === "i" || key === "j" || key === "c"));
+    if (viewSource || devtools) e.preventDefault();
+  });
 })();

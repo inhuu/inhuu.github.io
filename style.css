@@ -56,6 +56,24 @@ a { color: inherit; text-decoration: none; }
 img { max-width: 100%; display: block; }
 ::selection { background: var(--violet); color: #fff; }
 
+/* Bảo vệ nội dung: chặn bôi đen chữ và kéo ảnh (trừ ô nhập liệu) */
+body {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+img {
+  -webkit-user-drag: none;
+}
+
 .container {
   width: min(100% - 48px, var(--container));
   margin-inline: auto;
