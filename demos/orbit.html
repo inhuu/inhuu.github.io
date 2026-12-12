@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Orbit Studio — 3D Landing Demo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23050509'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23b78bff' stroke-width='2.5'/%3E%3C/svg%3E" />
+<meta name="description" content="Demo landing page for Orbit Studio: WebGL-style 3D wireframe, motion, editorial layout." />
+<meta name="robots" content="index,follow" />
+<style>
+  :root {
+    --bg: #050509;
+    --text: #f2f3f8;
+    --muted: #8a8fa3;
+    --line: rgba(255, 255, 255, 0.09);
+    --accent: #b78bff;
+    --accent-2: #57e3ff;
+    --font: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  #scene {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .veil {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      radial-gradient(700px 500px at 50% 42%, rgba(183, 139, 255, 0.14), transparent 70%),
+      linear-gradient(180deg, rgba(5, 5, 9, 0.2) 0%, rgba(5, 5, 9, 0.55) 55%, rgba(5, 5, 9, 0.94) 100%);
+  }
+
+  .grain {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0.045;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 3;
+  }
+
+  header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 20px clamp(18px, 4vw, 56px);
+    backdrop-filter: blur(12px);
+    background: linear-gradient(180deg, rgba(5, 5, 9, 0.75), rgba(5, 5, 9, 0));
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-size: 15px;
+  }
+
+  .logo__ring {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid var(--accent);
+    position: relative;
+    box-shadow: 0 0 18px rgba(183, 139, 255, 0.55);
+  }
+
+  .logo__ring::after {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  nav { margin-left: auto; display: flex; gap: 26px; font-size: 13px; color: var(--muted); }
+  nav a:hover { color: var(--text); }
+
+  .cta {
+    font-size: 13px;
+    padding: 9px 16px;
+    border-radius: 99px;
+    border: 1px solid var(--line);
+    color: var(--text);
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .cta:hover { border-color: rgba(183, 139, 255, 0.6); background: rgba(183, 139, 255, 0.1); }
+
+  /* ---------- HERO ---------- */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 120px clamp(18px, 4vw, 56px) 60px;
+  }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 26px;
+  }
+
+  .kicker b {
+    width: 26px;
+    height: 1px;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(46px, 11vw, 152px);
+    line-height: 0.9;
+    letter-spacing: -0.045em;
+    font-weight: 600;
+    max-width: 14ch;
+  }
+
+  h1 span {
+    display: block;
+    background: linear-gradient(100deg, #ffffff 20%, #b78bff 55%, #57e3ff 90%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero__row {
+    display: flex;
+    align-items: flex-end;
+    gap: 40px;
+    flex-wrap: wrap;
+    margin-top: 44px;
+    max-width: 1100px;
+  }
+
+  .hero__text {
+    max-width: 38ch;
+    color: #b6bbcb;
+    font-size: clamp(14px, 1.2vw, 16px);
+    line-height: 1.65;
+  }
+
+  .hero__actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 13px 22px;
+    border-radius: 99px;
+    font-size: 13.5px;
+    font-weight: 500;
+    border: 1px solid var(--line);
+    transition: transform 0.25s, box-shadow 0.3s, border-color 0.3s;
+  }
+
+  .btn--solid {
+    background: linear-gradient(120deg, #b78bff, #57e3ff);
+    color: #08070d;
+    border-color: transparent;
+    box-shadow: 0 14px 40px -12px rgba(183, 139, 255, 0.8);
+  }
+
+  .btn--solid:hover { transform: translateY(-2px); box-shadow: 0 20px 50px -14px rgba(183, 139, 255, 0.9); }
+  .btn--ghost:hover { border-color: rgba(255, 255, 255, 0.3); }
+
+  .scroll-note {
+    position: absolute;
+    bottom: 30px;
+    left: clamp(18px, 4vw, 56px);
+    font-size: 10.5px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.4);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .scroll-note i {
+    display: block;
+    width: 42px;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.5), transparent);
+    animation: slide 2.4s ease-in-out infinite;
+  }
+
+  @keyframes slide { 0%, 100% { transform: translateX(0); opacity: 0.5; } 50% { transform: translateX(8px); opacity: 1; } }
+
+  /* ---------- MARQUEE ---------- */
+  .marquee {
+    border-block: 1px solid var(--line);
+    overflow: hidden;
+    padding: 18px 0;
+    background: rgba(5, 5, 9, 0.55);
+  }
+
+  .marquee__track {
+    display: flex;
+    gap: 34px;
+    width: max-content;
+    animation: move 32s linear infinite;
+    font-size: 13px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.55);
+    white-space: nowrap;
+  }
+
+  .marquee__track i { color: var(--accent); font-style: normal; }
+
+  @keyframes move { to { transform: translateX(-50%); } }
+
+  /* ---------- SECTIONS ---------- */
+  section { padding: clamp(70px, 10vw, 130px) clamp(18px, 4vw, 56px); }
+
+  .grid3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    max-width: 1180px;
+  }
+
+  .card {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 26px 24px 30px;
+    background: linear-gradient(170deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012));
+    backdrop-filter: blur(6px);
+    transition: transform 0.4s, border-color 0.4s;
+  }
+
+  .card:hover { transform: translateY(-6px); border-color: rgba(183, 139, 255, 0.45); }
+
+  .card__num {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    margin-bottom: 40px;
+  }
+
+  .card h3 { margin: 0 0 10px; font-size: 20px; letter-spacing: -0.02em; font-weight: 500; }
+  .card p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.7; }
+
+  .h2 {
+    font-size: clamp(30px, 4.4vw, 58px);
+    letter-spacing: -0.04em;
+    line-height: 1.02;
+    margin: 0 0 44px;
+    max-width: 18ch;
+    font-weight: 500;
+  }
+
+  .h2 em {
+    font-style: normal;
+    background: linear-gradient(100deg, #b78bff, #57e3ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    max-width: 1180px;
+    margin-top: 50px;
+    border-top: 1px solid var(--line);
+    padding-top: 34px;
+  }
+
+  .stat b {
+    display: block;
+    font-size: clamp(30px, 4vw, 52px);
+    letter-spacing: -0.04em;
+    font-weight: 500;
+  }
+
+  .stat span { font-size: 12px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 40px clamp(18px, 4vw, 56px);
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    align-items: center;
+    font-size: 12.5px;
+    color: var(--muted);
+    background: rgba(5, 5, 9, 0.8);
+  }
+
+  .back { margin-left: auto; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+  .back:hover { color: var(--text); border-color: var(--accent); }
+
+  @media (max-width: 860px) {
+    nav { display: none; }
+    .grid3, .stats { grid-template-columns: 1fr; }
+    .stats { gap: 26px; }
+    .scroll-note { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee__track, .scroll-note i { animation: none; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="wrap">
+  <header>
+    <a href="#top" class="logo"><span class="logo__ring" aria-hidden="true"></span> Orbit Studio</a>
+    <nav aria-label="Main">
+      <a href="#work">Work</a>
+      <a href="#process">Process</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <a href="#contact" class="cta">Start a project</a>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="kicker"><b></b> Design &amp; code studio · Est. 2025</div>
+      <h1>We build<br /><span>digital orbits.</span></h1>
+
+      <div class="hero__row">
+        <p class="hero__text">
+          Orbit Studio designs and builds immersive web experiences. Motion, 3D and
+          type — tuned until the page feels alive.
+        </p>
+        <div class="hero__actions">
+          <a href="#work" class="btn btn--solid">View work →</a>
+          <a href="#contact" class="btn btn--ghost">Say hello</a>
+        </div>
+      </div>
+
+      <div class="scroll-note"><i></i> Scroll to explore</div>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        <span>WebGL</span><i>⁄</i><span>Motion</span><i>⁄</i><span>Art Direction</span><i>⁄</i>
+        <span>Front-end</span><i>⁄</i><span>Interaction</span><i>⁄</i>
+        <span>WebGL</span><i>⁄</i><span>Motion</span><i>⁄</i><span>Art Direction</span><i>⁄</i>
+        <span>Front-end</span><i>⁄</i><span>Interaction</span><i>⁄</i>
+      </div>
+    </div>
+
+    <section id="work">
+      <h2 class="h2">Selected <em>work</em>, built to move.</h2>
+      <div class="grid3">
+        <article class="card">
+          <div class="card__num">01 / Identity</div>
+          <h3>Halo</h3>
+          <p>Scroll-driven 3D identity for a music label. 60 fps on a mid-range phone.</p>
+        </article>
+        <article class="card">
+          <div class="card__num">02 / E-commerce</div>
+          <h3>Vela</h3>
+          <p>Product pages with real-time material previews. Checkout completion up 24%.</p>
+        </article>
+        <article class="card">
+          <div class="card__num">03 / Editorial</div>
+          <h3>Fold</h3>
+          <p>Long-form magazine layout with GPU-accelerated page turns and zero layout shift.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="process">
+      <h2 class="h2">A small team, a <em>short path</em> to launch.</h2>
+      <div class="grid3">
+        <article class="card">
+          <div class="card__num">Step 01</div>
+          <h3>Frame</h3>
+          <p>We define the one feeling the site must give. Everything else follows from it.</p>
+        </article>
+        <article class="card">
+          <div class="card__num">Step 02</div>
+          <h3>Shape</h3>
+          <p>Type, grid and motion tested in the browser from week one, not in static mockups.</p>
+        </article>
+        <article class="card">
+          <div class="card__num">Step 03</div>
+          <h3>Ship</h3>
+          <p>Performance budget, accessibility pass and handoff docs. Then we watch the numbers.</p>
+        </article>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><b>12</b><span>Projects shipped</span></div>
+        <div class="stat"><b>98</b><span>Avg. Lighthouse</span></div>
+        <div class="stat"><b>60</b><span>FPS target</span></div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <h2 class="h2">Let's put something <em>in orbit</em>.</h2>
+      <div class="hero__actions">
+        <a href="mailto:hello@orbit.studio" class="btn btn--solid">hello@orbit.studio</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© <span id="year">2026</span> Orbit Studio — demo built with vanilla JS.</span>
+    <a class="back" href="../index.html">← Back to portfolio</a>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var canvas = document.getElementById("scene");
+  var ctx = canvas.getContext("2d");
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var w = 0, h = 0;
+  var pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  var scrollY = 0;
+
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  function resize() {
+    w = canvas.clientWidth;
+    h = canvas.clientHeight;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  /* torus point grid */
+  var U = 40, V = 14;
+  var R = 1, r = 0.36;
+  var grid = [];
+  for (var i = 0; i < U; i++) {
+    var row = [];
+    var u = (i / U) * Math.PI * 2;
+    for (var j = 0; j < V; j++) {
+      var v = (j / V) * Math.PI * 2;
+      row.push({
+        x: (R + r * Math.cos(v)) * Math.cos(u),
+        y: (R + r * Math.cos(v)) * Math.sin(u),
+        z: r * Math.sin(v)
+      });
+    }
+    grid.push(row);
+  }
+
+  /* stars */
+  var stars = [];
+  for (var s = 0; s < 90; s++) {
+    stars.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.4 + 0.3, a: Math.random() * 0.5 + 0.15 });
+  }
+
+  function project(p, ax, ay, scale, cx, cy) {
+    /* rotate X then Y */
+    var cy1 = Math.cos(ax), sy1 = Math.sin(ax);
+    var y1 = p.y * cy1 - p.z * sy1;
+    var z1 = p.y * sy1 + p.z * cy1;
+
+    var cy2 = Math.cos(ay), sy2 = Math.sin(ay);
+    var x2 = p.x * cy2 + z1 * sy2;
+    var z2 = -p.x * sy2 + z1 * cy2;
+
+    var d = 3.2;
+    var f = d / (d - z2);
+    return { x: cx + x2 * scale * f, y: cy + y1 * scale * f, depth: z2 };
+  }
+
+  var t = 0;
+
+  function frame() {
+    if (!w) resize();
+    ctx.clearRect(0, 0, w, h);
+
+    pointer.x += (pointer.tx - pointer.x) * 0.06;
+    pointer.y += (pointer.ty - pointer.y) * 0.06;
+
+    var cx = w * 0.5 + Math.sin(t * 0.35) * w * 0.03 + pointer.x * 22;
+    var cy = h * 0.46 + Math.cos(t * 0.28) * h * 0.02 + pointer.y * 18 - scrollY * 0.12;
+    var scale = Math.min(w, h) * 0.19;
+
+    var ax = 0.55 + Math.sin(t * 0.4) * 0.16 + pointer.y * 0.25;
+    var ay = t * 0.28 + pointer.x * 0.5;
+
+    /* stars */
+    for (var k = 0; k < stars.length; k++) {
+      var st = stars[k];
+      ctx.beginPath();
+      ctx.arc(st.x * w, st.y * h, st.r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(210,220,255," + st.a + ")";
+      ctx.fill();
+    }
+
+    /* glow behind the shape */
+    var glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, scale * 2.9);
+    glow.addColorStop(0, "rgba(150,110,255,0.24)");
+    glow.addColorStop(1, "rgba(150,110,255,0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(cx, cy, scale * 2.9, 0, Math.PI * 2);
+    ctx.fill();
+
+    /* wireframe: lines along u */
+    for (var vi = 0; vi < V; vi++) {
+      ctx.beginPath();
+      var sum = 0;
+      for (var ui = 0; ui <= U; ui++) {
+        var pt = project(grid[ui % U][vi], ax, ay, scale, cx, cy);
+        sum += pt.depth;
+        if (ui === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      var d = sum / (U + 1);
+      var alpha = 0.1 + Math.max(0, (d + 1.4) / 2.8) * 0.6;
+      ctx.strokeStyle = "rgba(178,150,255," + alpha.toFixed(3) + ")";
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+    }
+
+    /* lines along v */
+    for (var ui2 = 0; ui2 < U; ui2 += 2) {
+      ctx.beginPath();
+      for (var vi2 = 0; vi2 <= V; vi2++) {
+        var pt2 = project(grid[ui2][vi2 % V], ax, ay, scale, cx, cy);
+        if (vi2 === 0) ctx.moveTo(pt2.x, pt2.y);
+        else ctx.lineTo(pt2.x, pt2.y);
+      }
+      ctx.strokeStyle = "rgba(90,225,255,0.13)";
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+    }
+
+    /* bright nodes on the outer ring */
+    for (var n = 0; n < U; n += 4) {
+      var pn = project(grid[n][0], ax, ay, scale, cx, cy);
+      var rr = pn.depth > 0 ? 1.8 : 1;
+      ctx.beginPath();
+      ctx.arc(pn.x, pn.y, rr, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(215,235,255,0.85)";
+      ctx.fill();
+    }
+
+    t += reduce ? 0 : 0.006;
+    requestAnimationFrame(frame);
+  }
+
+  window.addEventListener("resize", resize);
+  window.addEventListener("pointermove", function (e) {
+    pointer.tx = (e.clientX / window.innerWidth - 0.5) * 2;
+    pointer.ty = (e.clientY / window.innerHeight - 0.5) * 2;
+  });
+  window.addEventListener("scroll", function () { scrollY = window.scrollY; }, { passive: true });
+
+  resize();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

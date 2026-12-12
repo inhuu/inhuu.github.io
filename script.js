@@ -159,9 +159,9 @@
   /* ---------- 4c. Link thật: điền URL vào đây ---------- */
   const LINKS = {
     projects: {
-      nebula: "", // ví dụ: "https://github.com/ten-ban/nebula-analytics"
+      nebula: "demos/nebula.html", /* demo dashboard tự làm */
       pulse: "",
-      orbit: "",
+      orbit: "demos/orbit.html", /* demo landing 3D tự làm */
       atelier: ""
     },
     socials: {

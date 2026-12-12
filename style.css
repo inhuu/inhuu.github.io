@@ -1188,6 +1188,9 @@ body.is-loading .grad-line { animation-play-state: paused; }
 
 .project:hover .project__shot { transform: scale(1.04); }
 
+/* Có ảnh thật thì bỏ số thứ tự để không đè lên ảnh */
+.project__media:has(.project__shot) .project__index { display: none; }
+
 /* ---------- PROCESS ---------- */
 .process {
   display: grid;
