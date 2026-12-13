@@ -322,18 +322,10 @@
   /* ---------- 12. Particle constellation ---------- */
   const canvas = $("#particles");
   const ctx = canvas.getContext("2d");
-  let W, H, particles = [], dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let W = 0, H = 0, particles = [], dpr = Math.min(window.devicePixelRatio || 1, 2);
   const pointer = { x: -9999, y: -9999 };
 
-  function resize() {
-    W = window.innerWidth;
-    H = window.innerHeight;
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
-    canvas.style.width = W + "px";
-    canvas.style.height = H + "px";
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
+  function makeParticles() {
     const count = W < 700 ? 45 : Math.min(110, Math.round((W * H) / 16000));
     particles = Array.from({ length: count }, () => ({
       x: Math.random() * W,
@@ -345,6 +337,32 @@
     }));
   }
 
+  function resize() {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    // Điện thoại đổi chiều cao liên tục khi thanh địa chỉ ẩn/hiện.
+    // Chỉ tạo lại hạt khi đổi chiều rộng, để nền không bị nhảy.
+    const widthChanged = width !== W;
+    W = width;
+    H = height;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.width = W + "px";
+    canvas.style.height = H + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    if (widthChanged || !particles.length) {
+      makeParticles();
+    } else {
+      particles.forEach((p) => {
+        if (p.x > W) p.x = Math.random() * W;
+        if (p.y > H) p.y = Math.random() * H;
+      });
+    }
+
+    if (reduceMotion) draw(); // máy tắt hiệu ứng: vẫn vẽ một khung tĩnh
+  }
+
   window.addEventListener("mousemove", (e) => {
     pointer.x = e.clientX;
     pointer.y = e.clientY;
@@ -354,8 +372,9 @@
   });
 
   function draw() {
-    requestAnimationFrame(draw);
+    if (!reduceMotion) requestAnimationFrame(draw);
     if (document.hidden) return; // tab ẩn: không vẽ, tiết kiệm pin
+    if (!W || !H) return;
 
     ctx.clearRect(0, 0, W, H);
 
@@ -416,11 +435,19 @@
     }
   }
 
-  if (!reduceMotion) {
-    resize();
-    window.addEventListener("resize", resize);
-    draw();
-  }
+  // Gộp nhiều lần resize trong một khung hình (điện thoại bắn rất nhiều sự kiện)
+  let resizeQueued = false;
+  window.addEventListener("resize", () => {
+    if (resizeQueued) return;
+    resizeQueued = true;
+    requestAnimationFrame(() => {
+      resizeQueued = false;
+      resize();
+    });
+  });
+
+  resize();
+  draw();
 
   /* ---------- 13. Active nav link ---------- */
   const sections = $$("section[id]");
